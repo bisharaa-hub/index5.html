@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaCore | Quantum-Semantic Platform 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    
+    <style>
+        :root {
+            --primary: #22c55e; --accent: #a855f7; --neon-blue: #38bdf8; --danger: #ef4444;
+            --bg-dark: #05070d; --card-bg: rgba(255, 255, 255, 0.05); --glass: rgba(168, 85, 247, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg-dark); color: white; overflow-x: hidden; scroll-behavior: smooth; }
+        .hidden { display: none !important; }
+        .up { color: var(--primary); text-shadow: 0 0 10px rgba(34, 197, 94, 0.3); }
+        .down { color: var(--danger); text-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+
+        /* --- LANDING & FEATURES STYLES --- */
+        nav { position: fixed; width: 100%; top: 0; padding: 15px 40px; background: rgba(10, 12, 20, 0.8); backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; z-index: 1000; border-bottom: 1px solid #1f2937; }
+        nav h2 { font-weight: 700; background: linear-gradient(90deg, var(--neon-blue), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; font-family: 'Syncopate'; }
+        .nav-btns button { background: #4f46e5; border: none; color: white; padding: 8px 20px; border-radius: 8px; cursor: pointer; margin-left: 10px; font-weight: 500; }
+        .hero { height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; }
+        #chartbg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.1; z-index: -1; }
+        .content-section { background: var(--card-bg); padding: 40px; border-radius: 24px; border: 1px solid #374151; margin-bottom: 40px; }
+        .reg-step { display: flex; gap: 20px; margin-bottom: 20px; padding: 20px; background: rgba(255,255,255,0.02); border-radius: 15px; }
+        .step-count { background: var(--primary); color: black; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+        .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .price-card { padding: 30px; border-radius: 20px; background: rgba(255,255,255,0.03); border: 1px solid #374151; }
+
+        /* --- TERMINAL CORE STYLES --- */
+        .terminal-grid { display: grid; grid-template-columns: 280px 1fr 340px; gap: 15px; padding: 70px 15px 15px; height: 100vh; background: radial-gradient(circle at top right, #0d0121, #020205); position: fixed; inset: 0; z-index: 5000; }
+        .sidebar, .right-bar { background: rgba(10, 10, 18, 0.8); border: 1px solid rgba(168, 85, 247, 0.2); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+        .nav-item { padding: 12px; border-radius: 8px; cursor: pointer; transition: 0.3s; font-size: 13px; border-left: 2px solid transparent; }
+        .nav-item:hover, .nav-item.active { background: var(--glass); border-left: 2px solid var(--accent); color: var(--accent); }
+        .t-card { background: #0a0a12; border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 15px; position: relative; overflow: hidden; margin-bottom: 10px; }
+        .btn-buy { background: var(--primary); color: black; border: none; padding: 10px; border-radius: 4px; font-weight: 700; cursor: pointer; }
+        .btn-sell { background: var(--danger); color: white; border: none; padding: 10px; border-radius: 4px; font-weight: 700; cursor: pointer; }
+
+        /* --- MODAL STYLES --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-content { background: #111827; padding: 40px; border-radius: 24px; width: 90%; max-width: 500px; border: 1px solid #374151; max-height: 90vh; overflow-y: auto; }
+        .form-step { display: none; }
+        .form-step.active { display: block; }
+        .form-group { margin-bottom: 12px; }
+        .form-group input { width: 100%; padding: 10px; background: #1f2937; border: 1px solid #374151; color: white; border-radius: 8px; }
+
+        /* --- AI CHATBOT STYLES --- */
+        #ai-buddy { position: fixed; bottom: 20px; right: 20px; width: 350px; height: 450px; background: rgba(15, 15, 25, 0.95); border: 1px solid var(--accent); border-radius: 16px; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 10000; transition: 0.3s; }
+        #ai-buddy.collapsed { height: 50px; overflow: hidden; }
+        .ai-header { padding: 12px; background: linear-gradient(90deg, #4f46e5, #a855f7); border-radius: 16px 16px 0 0; display: flex; justify-content: space-between; cursor: pointer; font-size: 14px; font-weight: bold; }
+        .chat-window { flex: 1; padding: 15px; overflow-y: auto; font-size: 13px; font-family: 'Poppins'; display: flex; flex-direction: column; }
+        .bot-msg { background: var(--glass); padding: 8px 12px; border-radius: 12px; margin-bottom: 10px; border-left: 2px solid var(--accent); align-self: flex-start; max-width: 80%; }
+        .user-msg { background: rgba(255,255,255,0.1); padding: 8px 12px; border-radius: 12px; margin-bottom: 10px; text-align: right; align-self: flex-end; max-width: 80%; }
+        .chat-input { display: flex; padding: 10px; border-top: 1px solid #333; gap: 5px; }
+        .chat-input input { flex: 1; background: #1a1a2e; border: none; color: white; padding: 8px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div id="page-public">
+    <nav>
+        <h2 onclick="location.reload()">NovaCore</h2>
+        <div class="nav-btns"><button id="mainActionBtn" onclick="openPortal()">Get Started</button></div>
+        <div id="nav-back-btn" style="display: none;"><a style="color:var(--primary); cursor:pointer;" onclick="toggleView('home')">← Back to Home</a></div>
+    </nav>
+
+    <div id="home-page">
+        <section class="hero">
+            <canvas id="chartbg"></canvas>
+            <h1 style="font-family:'Syncopate'">Trade the Future</h1>
+            <p>India's leading smart trading engine for retail investors.</p>
+            <div style="margin-top: 30px;">
+                <button class="btn-buy" style="padding: 15px 35px; border-radius: 12px;" onclick="openPortal()">Join Now</button>
+                <button class="btn-sell" style="padding: 15px 35px; border-radius: 12px; background: transparent; border: 1px solid var(--neon-blue); color: var(--neon-blue);" onclick="toggleView('features')">View Features</button>
+            </div>
+        </section>
+        <section class="market-news" style="padding: 40px;">
+            <h2>Market Insights (Feb 10, 2026)</h2>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px;">
+                <div class="price-card"><h4>Nifty 50 Breaks Resistance</h4><p style="opacity:0.7">The Nifty 50 surged 0.68% today to 25,867.30.</p></div>
+                <div class="price-card"><h4>Sensex Gains 485 Points</h4><p style="opacity:0.7">Benchmark Sensex ended at 84,065.75.</p></div>
+                <div class="price-card"><h4>Banking Sector Rally</h4><p style="opacity:0.7">SBI shares hit a record high.</p></div>
+            </div>
+        </section>
+    </div>
+
+    <div id="features-page" class="hidden" style="margin-top: 100px; padding: 40px;">
+        <div class="content-section">
+            <h1>Platform Features & Guide</h1>
+            <div class="reg-step"><div class="step-count">1</div><div><strong>Identity Verification:</strong> Aadhaar/PAN e-KYC.</div></div>
+            <div class="reg-step"><div class="step-count">2</div><div><strong>Smart Wallet:</strong> UPI 2.0 Integration.</div></div>
+            <div class="reg-step"><div class="step-count">3</div><div><strong>AI Dashboard:</strong> Real-time risk analysis.</div></div>
+        </div>
+        <div class="content-section">
+            <h3>NSE/BSE Transaction Standards</h3>
+            <table style="width:100%; border-collapse:collapse; margin-top:20px;">
+                <tr style="background:rgba(56, 189, 248, 0.1); color:var(--neon-blue)"><th>Charge</th><th>Equity</th><th>Intraday</th></tr>
+                <tr><td>Brokerage</td><td>₹0</td><td>₹20</td></tr>
+                <tr><td>STT</td><td>0.1%</td><td>0.025%</td></tr>
+            </table>
+        </div>
+        <div class="pricing-grid">
+            <div class="price-card"><h4>Basic</h4><div class="up" style="font-size:2rem">FREE</div></div>
+            <div class="price-card" style="border-color:gold"><h4>Nova Pro</h4><div class="up" style="font-size:2rem; color:gold">₹4999 <small>/ YR</small></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="mainModal">
+    <div class="modal-content">
+        <div class="form-step active" id="portalStep">
+            <h2 style="font-family:'Syncopate'">NovaCore Portal</h2>
+            <button class="btn-buy" style="width:100%; margin-top:20px;" onclick="showView('register')">New Registration</button>
+            <button class="btn-sell" style="width:100%; margin-top:10px;" onclick="showView('login')">Login</button>
+        </div>
+        <div class="form-step" id="registerView">
+            <h2>Account Opening</h2>
+            <div class="form-group"><label>User Name</label><input type="text" id="regUser"></div>
+            <div class="form-group"><label>Phone Number</label><input type="tel" id="regPhone"></div>
+            <div style="display: flex; gap:10px;">
+                <input type="text" placeholder="PAN" style="flex:1; padding:10px; border-radius:8px; background:#1f2937; color:white; border:1px solid #374151;">
+                <input type="text" placeholder="Aadhar" style="flex:1; padding:10px; border-radius:8px; background:#1f2937; color:white; border:1px solid #374151;">
+            </div>
+            <div class="form-group" style="margin-top:10px;"><label>UPI ID</label><input type="text"></div>
+            <button class="btn-buy" style="width:100%; margin-top:10px;" onclick="triggerOTP()">Continue</button>
+        </div>
+        <div class="form-step" id="loginView">
+            <h2>Welcome Back</h2>
+            <input type="tel" id="loginPhone" placeholder="Phone" style="width:100%; padding:10px; margin:10px 0; background:#1f2937; color:white; border-radius:8px;">
+            <button class="btn-buy" style="width:100%" onclick="triggerOTP()">Login with OTP</button>
+        </div>
+        <div class="form-step" id="otpView">
+            <h2>Verify Code</h2>
+            <p id="otpMsg" style="color:var(--neon-blue)"></p>
+            <input type="text" id="otpIn" placeholder="1234" style="width:100%; padding:10px; text-align:center; font-size:24px; background:#1f2937; color:white; margin-top:10px;">
+            <button class="btn-buy" style="width:100%; margin-top:10px;" onclick="verifyAndFinish()">Verify</button>
+        </div>
+    </div>
+</div>
+
+<div id="page-terminal" class="hidden">
+    <div class="terminal-grid">
+        <aside class="sidebar">
+            <div class="nav-item active" onclick="showTab('home')">◈ Executive Dashboard</div>
+            <div class="nav-item" onclick="showTab('portfolio')">◈ Asset Portfolio</div>
+            <div class="nav-item" onclick="showTab('bids')">◈ Auction & Bids</div>
+            <div class="nav-item" onclick="showTab('quantum')">⌬ Black Swan Multiverse</div>
+            <div class="nav-item" onclick="showTab('semantic')">⌬ Semantic Bridge</div>
+            <div class="t-card" style="margin-top:auto;">
+                <small style="color:var(--accent)">QUANTUM HEDGE</small>
+                <div style="height: 60px; margin: 10px 0;"><canvas id="hedgeMiniChart"></canvas></div>
+                <p style="font-size: 10px; opacity: 0.7;">Portfolio Optimization: <span id="opt-value">84.2</span>%</p>
+            </div>
+            <button onclick="location.reload()" style="background:var(--danger); border:none; color:white; padding:10px; border-radius:8px; cursor:pointer;">LOGOUT</button>
+        </aside>
+
+        <main class="content-area" style="overflow-y: auto;">
+            <div id="tab-home" class="tab-content">
+                <div class="t-card" style="height: 450px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
+                        <h3 style="font-family:'Syncopate'">NIFTY 50 1D</h3>
+                        <span class="up" style="font-family:'JetBrains Mono'">25,912.45 (+0.72%)</span>
+                    </div>
+                    <div id="tv-main-chart" style="height: 380px;"></div>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top:10px;">
+                    <div class="t-card"><h4>Velocity Spikes</h4><table style="width:100%; margin-top:10px;"><tr class="up"><td>RELIANCE</td><td>₹2,984</td><td>+3.2%</td></tr><tr class="up"><td>HDFC</td><td>₹1,642</td><td>+1.8%</td></tr></table></div>
+                    <div class="t-card"><h4>Liquidity Traps</h4><table style="width:100%; margin-top:10px;"><tr class="down"><td>TCS</td><td>₹3,810</td><td>-1.4%</td></tr><tr class="down"><td>PAYTM</td><td>₹714</td><td>-4.8%</td></tr></table></div>
+                </div>
+            </div>
+
+            <div id="tab-portfolio" class="tab-content hidden">
+                <div style="display:grid; grid-template-columns: 2fr 1fr; gap: 15px;">
+                    <div class="t-card">
+                        <h3>Institutional Holdings</h3>
+                        <table id="portfolio-table" style="width:100%; margin-top:10px; text-align:left;">
+                            <thead><tr><th>ASSET</th><th>QTY</th><th>CURRENT</th><th>P&L</th><th>ACTION</th></tr></thead>
+                            <tbody>
+                                <tr><td>TATA MOTORS</td><td>500</td><td>945.30</td><td class="up">+₹16,650</td><td><button class="btn-sell" style="padding:4px 8px; font-size:10px;">EXIT</button></td></tr>
+                                <tr><td>ZOMATO</td><td>1500</td><td>254.20</td><td class="up">+₹1,03,800</td><td><button class="btn-sell" style="padding:4px 8px; font-size:10px;">EXIT</button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="t-card"><h3>Distribution</h3><canvas id="portfolioPie" height="250"></canvas></div>
+                </div>
+            </div>
+
+            <div id="tab-quantum" class="tab-content hidden">
+                <div class="t-card" style="background: linear-gradient(135deg, #0a0a12 0%, #1e023d 100%);">
+                    <h2 style="font-family:'Syncopate'">⌬ MULTIVERSE AGENT ANALYSIS</h2>
+                    <p style="color:var(--accent); margin-bottom: 20px;">Scanning 1.2M Simulated Market Realities...</p>
+                    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:15px;">
+                        <div class="t-card" style="background:rgba(0,0,0,0.3);"><small>PROBABILITY OF CRASH</small><h2 class="down">4.2%</h2></div>
+                        <div class="t-card" style="background:rgba(0,0,0,0.3);"><small>SEMANTIC SENTIMENT</small><h2 class="up">BULLISH</h2></div>
+                        <div class="t-card" style="background:rgba(0,0,0,0.3);"><small>VISION-HEDGE ALERT</small><h2 style="color:var(--neon-blue)">NEUTRAL</h2></div>
+                    </div>
+                    <div style="height: 250px; margin-top:20px;"><canvas id="quantumFlowChart"></canvas></div>
+                </div>
+            </div>
+
+            <div id="tab-semantic" class="tab-content hidden">
+                <div class="t-card" style="min-height: 400px; border: 1px solid var(--accent);">
+                    <h3 style="color:var(--accent)">⌬ SEMANTIC BRIDGE ACTIVATED</h3>
+                    <p style="font-size: 12px; margin-bottom: 20px;">Mapping Quantum Financial Data to Human Intent...</p>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="t-card" style="background:#05070d;">
+                            <h4>Sentiment Vectors</h4>
+                            <div id="semantic-list" style="margin-top:10px; font-family:'JetBrains Mono'; font-size: 11px;">
+                                <div class="up">Institutional Flow: POSITIVE</div>
+                                <div class="down" style="margin-top:5px;">Retail Panic Level: 12%</div>
+                            </div>
+                        </div>
+                        <div class="t-card" style="background:#05070d;">
+                            <h4>Bridge Sync</h4>
+                            <canvas id="semanticRadar" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-bids" class="tab-content hidden">
+                <div class="t-card">
+                    <h3>Primary Market Auctions</h3>
+                    <div style="padding:15px; background:rgba(255,255,255,0.02); margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+                        <div><strong>NovaCore Quantum Tech</strong><br><small>Price: ₹480 | Subs: 12.4x</small></div>
+                        <button class="btn-buy" onclick="alert('Applied')">APPLY NOW</button>
+                    </div>
+                    <div style="height: 200px; margin-top:20px;"><canvas id="bidHistoryChart"></canvas></div>
+                </div>
+            </div>
+        </main>
+
+        <aside class="right-bar">
+            <div class="t-card">
+                <h4 id="exec-symbol">RELIANCE</h4>
+                <div class="up" style="font-size: 20px; margin: 5px 0;">₹2,984.10</div>
+                <input type="number" id="order-qty" placeholder="Quantity" style="width:100%; padding:8px; background:#1a1a2e; border:none; color:white; margin-bottom:10px;">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                    <button class="btn-buy" onclick="executeTrade('BUY')">BUY / LONG</button>
+                    <button class="btn-sell" onclick="executeTrade('SELL')">SELL / SHORT</button>
+                </div>
+            </div>
+            <h4>Watchlist Pro</h4>
+            <div style="font-size:12px;">
+                <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #1e1e2d;"><span>SBI</span><span class="up">842.10</span></div>
+                <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #1e1e2d;"><span>ADANI ENT</span><span class="down">3,120.00</span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div id="ai-buddy" class="collapsed">
+        <div class="ai-header" onclick="document.getElementById('ai-buddy').classList.toggle('collapsed')">
+            <span>✨ NovaCore Gemini AI</span>
+            <span>▲</span>
+        </div>
+        <div class="chat-window" id="chatWindow">
+            <div class="bot-msg">Welcome, Trader. I am your Gemini-powered co-pilot. I can explain the Multiverse simulations or analyze your portfolio. How can I help?</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="userQuery" placeholder="Ask Gemini about the market...">
+            <button onclick="askGemini()" style="background:var(--accent); border:none; color:white; padding:0 15px; border-radius:4px; cursor:pointer;">Send</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let hedgeChart;
+    function openPortal() { document.getElementById('mainModal').style.display='flex'; showView('portal'); }
+    function showView(name) {
+        document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+        document.getElementById(name+'Step')?.classList.add('active');
+        document.getElementById(name+'View')?.classList.add('active');
+    }
+    function toggleView(view) {
+        document.getElementById('home-page').classList.toggle('hidden', view==='features');
+        document.getElementById('features-page').classList.toggle('hidden', view==='home');
+        document.getElementById('nav-back-btn').style.display = (view==='features')?'block':'none';
+    }
+    function triggerOTP() {
+        const phone = document.getElementById('regPhone').value || document.getElementById('loginPhone').value || "User";
+        document.getElementById('otpMsg').innerText = "OTP sent to "+phone+" (Use 1234)";
+        showView('otp');
+    }
+    function verifyAndFinish() {
+        if(document.getElementById('otpIn').value === "1234") {
+            document.getElementById('mainModal').style.display='none';
+            document.getElementById('page-public').classList.add('hidden');
+            document.getElementById('page-terminal').classList.remove('hidden');
+            initTerminal();
+        } else { alert("Use 1234"); }
+    }
+    function showTab(id) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('tab-'+id).classList.remove('hidden');
+        event.currentTarget.classList.add('active');
+    }
+
+    function executeTrade(type) {
+        const qty = document.getElementById('order-qty').value;
+        const sym = document.getElementById('exec-symbol').innerText;
+        if(!qty) return alert("Enter Quantity");
+        alert(`${type} Order for ${qty} shares of ${sym} executed via Quantum-Semantic Bridge.`);
+        const table = document.getElementById('portfolio-table').getElementsByTagName('tbody')[0];
+        const row = table.insertRow(0);
+        row.innerHTML = `<td>${sym}</td><td>${qty}</td><td>LIVE</td><td class="up">+₹0.00</td><td><button class="btn-sell" style="padding:4px 8px; font-size:10px;">EXIT</button></td>`;
+    }
+
+    // AI CHATBOT LOGIC
+    function askGemini() {
+        const input = document.getElementById('userQuery');
+        const window = document.getElementById('chatWindow');
+        if (!input.value) return;
+
+        window.innerHTML += `<div class="user-msg">${input.value}</div>`;
+        
+        let query = input.value.toLowerCase();
+        let response = "I'm analyzing the Semantic Bridge data for that. Currently, the sentiment is Bullish, but the Multiverse Agent suggests a 4.2% risk of a sudden correction.";
+
+        if(query.includes("risk")) response = "Current risk is low (4.2%), but Reliance shows a high 'Velocity Spike'. I recommend tightening your stop-loss.";
+        if(query.includes("multiverse")) response = "The Multiverse Agent has processed 1.2M scenarios. 95% of them show Nifty 50 holding support at 25,500.";
+        if(query.includes("hello") || query.includes("hi")) response = "Hello! I am Gemini. Ready to analyze the markets with you. Ask me about your Portfolio or the Multiverse Agent.";
+
+        setTimeout(() => {
+            window.innerHTML += `<div class="bot-msg">${response}</div>`;
+            window.scrollTop = window.scrollHeight;
+        }, 800);
+        
+        input.value = "";
+    }
+
+    function initTerminal() {
+        new TradingView.widget({"autosize": true, "symbol": "NSE:NIFTY", "interval": "D", "theme": "dark", "container_id": "tv-main-chart", "style": "1"});
+        
+        // Quantum Hedge Logic
+        const hctx = document.getElementById('hedgeMiniChart').getContext('2d');
+        hedgeChart = new Chart(hctx, {
+            type: 'line',
+            data: { labels: Array(10).fill(''), datasets: [{ data: [10,25,15,30,45,40,55,50,70,65], borderColor: '#a855f7', pointRadius: 0, borderWidth: 2, fill: true, backgroundColor: 'rgba(168, 85, 247, 0.1)' }] },
+            options: { responsive: true, maintainAspectRatio: false, scales: { x: {display: false}, y: {display: false} }, plugins: { legend: {display: false} } }
+        });
+
+        // Semantic Radar Logic
+        new Chart(document.getElementById('semanticRadar'), {
+            type: 'radar',
+            data: { labels: ['Trust', 'Panic', 'Greed', 'Stability', 'Hype'], datasets: [{ label: 'Semantic Sync', data: [80, 20, 45, 90, 30], borderColor: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.2)' }] },
+            options: { plugins: { legend: { display: false } }, scales: { r: { grid: { color: '#1f2937' }, angleLines: { color: '#1f2937' }, ticks: { display: false } } } }
+        });
+
+        new Chart(document.getElementById('portfolioPie'), {
+            type: 'doughnut',
+            data: { labels: ['Equity', 'Crypto', 'Bonds', 'Hedge'], datasets: [{ data: [60, 15, 10, 15], backgroundColor: ['#a855f7', '#38bdf8', '#22c55e', '#ef4444'] }] },
+            options: { plugins: { legend: { labels: { color: '#fff' } } } }
+        });
+
+        new Chart(document.getElementById('quantumFlowChart'), {
+            type: 'line',
+            data: { labels: ['R1', 'R2', 'R3', 'R4', 'R5'], datasets: [{ label: 'Multiverse Convergence', data: [10, 45, 30, 80, 95], borderColor: '#a855f7', fill: true, backgroundColor: 'rgba(168, 85, 247, 0.1)' }] }
+        });
+
+        new Chart(document.getElementById('bidHistoryChart'), {
+            type: 'bar',
+            data: { labels: ['Zomato', 'LIC', 'NovaCore', 'SpaceX'], datasets: [{ label: 'Listing Gain %', data: [66, -10, 140, 210], backgroundColor: '#38bdf8' }] }
+        });
+
+        // Real-time Hedge Update
+        setInterval(() => {
+            let val = (84 + Math.random() * 2).toFixed(1);
+            document.getElementById('opt-value').innerText = val;
+            hedgeChart.data.datasets[0].data.shift();
+            hedgeChart.data.datasets[0].data.push(60 + Math.random() * 20);
+            hedgeChart.update('none');
+        }, 2000);
+    }
+
+    const ctx=document.getElementById('chartbg').getContext('2d');
+    let d=[]; let p=100; for(let i=0;i<100;i++){ p+=Math.random()*2-1; d.push(p); }
+    new Chart(ctx,{ type:'line', data:{ labels:d.map((_,i)=>i), datasets:[{ data:d, borderColor:'#22c55e', borderWidth:2, pointRadius:0, fill:true, backgroundColor:'rgba(34, 197, 94, 0.05)' }] }, options:{ responsive:true, maintainAspectRatio:false, scales:{x:{display:false},y:{display:false}}, plugins:{legend:{display:false}} } });
+</script>
+</body>
+</html>
